@@ -11,12 +11,38 @@ LINE = (
 )
 
 
-def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(LINE)
+def _check(line: str) -> str:
+    """Guard the one-line contract before anything is written.
+
+    The entry must be a single line of 1-140 characters with no
+    embedded newline; failing loudly here beats silently shipping
+    an entry the grader would reject.
+    """
+    assert 1 <= len(line) <= 140, f"entry length {len(line)} outside 1-140"
+    assert "\n" not in line and "\r" not in line, "entry must be one line"
+    assert line == line.strip(), "entry must not have surrounding whitespace"
+    return line
+
+
+# Single source of truth for where the grader reads the entry from.
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
+
+
+def main() -> int:
+    """Write the checked line to OUTPUT_PATH; return a process exit code."""
+    try:
+        line = _check(LINE)
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+        with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+            f.write(line)
+    except (AssertionError, OSError) as exc:
+        # Never leave a half-written or invalid entry behind silently.
+        print(f"failed to write entry: {exc}")
+        return 1
+    print(line)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
