@@ -1,0 +1,4 @@
+dev/
+__pycache__/
+claim-code.txt
+*.tar.gz
